@@ -42,11 +42,17 @@ int main(void) {
       REQUIRE(cog_tui_runtime_step(runtime, &s) == COG_OK);
       REQUIRE(!s.done);
       REQUIRE(cog_tui_runtime_snapshot(runtime, &v) == COG_OK);
+      if (turn == 0 && v.item_count && !v.items[v.item_count - 1].node_id &&
+          !strcmp(settings.model, "mock")) {
+        strcpy(settings.model, "during-stream");
+        REQUIRE(cog_tui_runtime_reload(runtime, &settings) == COG_OK);
+      }
       found = v.item_count >= (size_t)(turn + 1) * 2 &&
               v.items[v.item_count - 1].node_id != 0;
     }
     REQUIRE(found);
   }
+  REQUIRE(!strcmp(settings.model, "during-stream"));
   strcpy(settings.model, "mock-next");
   REQUIRE(cog_tui_runtime_reload(runtime, &settings) == COG_OK);
   REQUIRE(cog_tui_runtime_submit(runtime, "cancel", 6) == COG_OK);

@@ -93,7 +93,10 @@ with the imported selection. `--help` prints launcher usage.
 Run `cog-tui --mock` for an explicit offline terminal fixture. Its delayed mock
 chunks exercise editing and cancellation; they do not call a real
 provider. A post-cancellation mock turn can commit an empty response, which the UI
-shows exactly as exposed by the public snapshot. Mock model names can be changed through `/settings`.
+shows exactly as exposed by the public snapshot. Use `/model ID` to change the current session’s model during a turn.
+Use `/session` to change its model, compatible HTTPS endpoint and credential reference.
+The in-flight response finishes with its original connection. Both commands keep the
+saved launch defaults. `/settings` also saves the selection for future launches.
 
 ## Update the installed commands
 

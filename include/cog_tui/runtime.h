@@ -80,7 +80,8 @@ cog_result_t cog_tui_runtime_cancel(cog_tui_runtime_t *runtime);
  * @param[in,out] runtime Live owner.
  * @param[in] settings Complete validated new selection; copied on success.
  * @return OK after publication only; NULL_PTR; validation/Cog reload error.
- * @note UI labels selection pending/for next turn. Publication is not activation.
+ * @note May be called during a stream. The running request keeps its binding.
+ * UI labels selection pending/for next turn. Publication is not activation.
  * MOCK accepts model only; other fields must equal prior values. No save here.
  */
 cog_result_t cog_tui_runtime_reload(cog_tui_runtime_t *runtime,

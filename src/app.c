@@ -20,12 +20,12 @@
 
 typedef struct app {
   FILE *output;
-  cog_tui_settings_t settings, edit;
+  cog_tui_settings_t settings, session_settings, edit;
   cog_tui_runtime_t *runtime;
   cog_tui_runtime_options_t options;
   char settings_path[4096], config_path[4096];
   char *line;
-  bool eof, quitting, busy, editing;
+  bool eof, quitting, busy, editing, session_edit;
   unsigned field;
   cog_tui_markdown_t *markdown;
   cog_tui_screen_t *screen;
@@ -167,6 +167,7 @@ static void start_runtime(app_t *a) {
     say(a, "Check that the credential environment variable is set and the "
            "installed Cog dependency profile is compatible.");
   } else {
+    a->session_settings = a->settings;
     strcpy(a->runtime_model, a->settings.model);
     a->pending_selection = false;
     strcpy(a->published_model, a->settings.model);
@@ -180,17 +181,33 @@ static void start_runtime(app_t *a) {
   }
 }
 static void begin_settings(app_t *a) {
-  if (a->busy) {
-    say(a, "Finish or cancel the current turn before changing settings.");
-    return;
-  }
-  a->edit = a->settings;
+  a->edit = a->session_edit ? a->session_settings : a->settings;
   a->editing = true;
   a->field = 0;
   say(a,
       "Provider: openrouter. Enter a model ID; blank keeps the current value. "
       "Credentials use an existing environment variable, never a raw key.");
   prompt(a);
+}
+static void begin_session_settings(app_t *a) {
+  if (!a->runtime) {
+    say(a, "Use /settings to start a session.");
+    return;
+  }
+  a->session_edit = true;
+  begin_settings(a);
+}
+static cog_result_t publish_selection(app_t *a, const cog_tui_settings_t *selection) {
+  cog_result_t rc = cog_tui_runtime_reload(a->runtime, selection);
+  if (rc != COG_OK) {
+    error_message(a, selection == &a->settings ? "Apply saved settings" : "Apply session selection", rc);
+    return rc;
+  }
+  a->session_settings = *selection;
+  a->pending_selection = true;
+  strcpy(a->published_model, selection->model);
+  say(a, "Selection published for the next turn; current conversation retained.");
+  return COG_OK;
 }
 static void accept_setting(app_t *a, const char *line) {
   char *dest = a->field == 0   ? a->edit.model
@@ -214,6 +231,13 @@ static void accept_setting(app_t *a, const char *line) {
     prompt(a);
     return;
   }
+  if (a->session_edit) {
+    rc = publish_selection(a, &a->edit);
+    if (rc == COG_OK) a->editing = a->session_edit = false;
+    else a->field = 0;
+    prompt(a);
+    return;
+  }
   rc = cog_tui_settings_save(a->settings_path, &a->edit);
   if (rc != COG_OK) {
     error_message(a, "Settings save", rc);
@@ -222,17 +246,9 @@ static void accept_setting(app_t *a, const char *line) {
   a->settings = a->edit;
   a->editing = false;
   say(a, "Settings saved.");
-  if (a->runtime) {
-    rc = cog_tui_runtime_reload(a->runtime, &a->settings);
-    if (rc != COG_OK)
-      error_message(a, "Apply saved settings", rc);
-    else {
-      a->pending_selection = true;
-      strcpy(a->published_model, a->settings.model);
-      say(a, "Selection published for the next turn; current conversation "
-             "retained.");
-    }
-  } else
+  if (a->runtime)
+    (void)publish_selection(a, &a->settings);
+  else
     start_runtime(a);
   prompt(a);
 }
@@ -262,10 +278,12 @@ static void command_show(app_t *a) {
             ? " (pending next turn; activation unconfirmed)"
             : " (initial/previous selection; activation not queried)");
     say(a, msg);
+    (void)snprintf(msg, sizeof(msg), "Session endpoint: %s", a->session_settings.base_url);
+    say(a, msg);
   }
 }
 static void command_help(app_t *a) {
-  say(a, "/settings configure provider details and model; /show saved "
+  say(a, "/session change this session connection and model; /model ID change only its model; /settings configure launch defaults; /show saved "
          "selection; /cancel active turn; /quit exit. Ctrl-C cancels a turn, "
          "or exits when idle. Ctrl-P/Ctrl-N scroll; Ctrl-T returns live. "
          "Tools are disabled in this version.");
@@ -281,6 +299,7 @@ static void handle_line(app_t *a, const char *line) {
   } commands[] = {{"/quit", command_quit},
                   {"/cancel", command_cancel},
                   {"/settings", begin_settings},
+                  {"/session", begin_session_settings},
                   {"/show", command_show},
                   {"/help", command_help}};
   for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++)
@@ -290,6 +309,16 @@ static void handle_line(app_t *a, const char *line) {
     }
   if (!*line)
     return;
+  if (!strncmp(line, "/model ", 7)) {
+    if (!a->runtime || !line[7] || strlen(line + 7) >= sizeof(a->session_settings.model)) {
+      say(a, "Enter /model followed by a model ID in an active session.");
+      return;
+    }
+    cog_tui_settings_t selection = a->session_settings;
+    strcpy(selection.model, line + 7);
+    (void)publish_selection(a, &selection);
+    return;
+  }
   if (line[0] == '/') {
     say(a, "Unknown command. Use /help.");
     return;

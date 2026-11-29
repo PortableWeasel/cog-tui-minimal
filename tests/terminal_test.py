@@ -39,6 +39,12 @@ with tempfile.TemporaryDirectory(prefix='terminal-',dir=os.getcwd()) as director
     until(b'Model:')
     os.write(master,b'mock-next\n\n\n')
     until(b'Settings saved.')
+    os.write(master,b'apply defaults\n')
+    time.sleep(.5)
+    os.write(master,b'/model session-only\n')
+    until(b'Selection published')
+    os.write(master,b'/show\n')
+    until(b'runtime model: session-only')
     os.write(master,b'/quit\n')
     assert process.wait(timeout=5)==0,bytes(output)
     assert termios.tcgetattr(master)==original_termios
