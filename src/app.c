@@ -438,15 +438,17 @@ int cog_tui_app_run(int argc, char **argv) {
   if (argc < 1 || !argv)
     return 2;
   bool mock = false;
-  const char *directory = NULL;
+  const char *directory = NULL, *working_directory = ".";
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--help")) {
-      puts("Usage: cog-tui [--mock] [--config-dir DIRECTORY]\nInteractive "
+      puts("Usage: cog-tui [--mock] [--config-dir DIRECTORY] [--working-directory PATH]\nInteractive "
            "readline client for installed Cog. --mock is an offline test "
            "fixture.");
       return 0;
     } else if (!strcmp(argv[i], "--mock"))
       mock = true;
+    else if (!strcmp(argv[i], "--working-directory") && i + 1 < argc)
+      working_directory = argv[++i];
     else if (!strcmp(argv[i], "--config-dir") && i + 1 < argc)
       directory = argv[++i];
     else {
@@ -490,7 +492,7 @@ int cog_tui_app_run(int argc, char **argv) {
     return 2;
   }
   a.options = (cog_tui_runtime_options_t){
-      .mock = mock, .config_path = a.config_path, .log_path = "/dev/null"};
+      .mock = mock, .working_directory = working_directory, .config_path = a.config_path, .log_path = "/dev/null"};
   (void)cog_tui_settings_defaults(&a.settings);
   cog_result_t loaded = cog_tui_settings_load(a.settings_path, &a.settings);
   if (mock && loaded == COG_ERROR_NOT_FOUND)

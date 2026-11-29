@@ -21,6 +21,7 @@ typedef struct cog_tui_runtime_options {
     bool mock; /**< Explicit deterministic test mode; no real provider traffic. */
     const char *config_path; /**< Required path to UI-owned empty Cog config. */
     const char *log_path; /**< Optional UI-owned diagnostic path. */
+    const char *working_directory; /**< New session directory. NULL selects launch directory. */
 } cog_tui_runtime_options_t;
 /** @brief One cooperative service result. */
 typedef struct cog_tui_runtime_status {

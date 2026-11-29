@@ -23,6 +23,9 @@ int main(void) {
   cog_tui_runtime_options_t opts = {
       .mock = true, .config_path = path, .log_path = "/dev/null"};
   cog_tui_runtime_t *runtime = NULL;
+  opts.working_directory = path; /* An existing regular file cannot host a session. */
+  REQUIRE(cog_tui_runtime_new(&runtime, &settings, &opts) == COG_ERROR_IO && runtime == NULL);
+  opts.working_directory = ".";
   REQUIRE(cog_tui_runtime_new(&runtime, &settings, &opts) == COG_OK);
   cog_cli_display_snapshot_t v;
   REQUIRE(cog_tui_runtime_snapshot(runtime, &v) == COG_OK);

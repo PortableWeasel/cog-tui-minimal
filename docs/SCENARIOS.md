@@ -206,3 +206,12 @@ Gap analysis: Report exhaustion; retain runtime when unsafe to free; no silent t
 - Reload publication is not activation; retain conservative selection labels.
 - Free after a fatal core driver result requires a supported drain route; tools
   remain disabled, and failure cleanup must be checked in implementation tests.
+
+## Session working directory
+
+- Launching with `--working-directory project` passes the selection through
+  `cog_tui_runtime_options_t` to Cog before the first prompt.
+- A missing directory makes runtime construction fail. The TUI can report
+  the failure without submitting a message.
+- Omitting the option selects the launch directory. Settings reload retains
+  the same session and working directory.
