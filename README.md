@@ -159,9 +159,8 @@ See [validation status](docs/VALIDATION.md), [goals](docs/GOALS.md),
 [contracts](docs/CONTRACTS.md), [scenarios](docs/SCENARIOS.md), and
 [implementation strategy](docs/IMPLEMENTATION_STRATEGY.md).
 
-Development follows `software-blueprint` and `cog-dev`, with tix tracking the
-remaining validation and integration work. Live provider acceptance is separate
-from offline/mock and construction tests.
+Follow [AGENTS.md](AGENTS.md) for development and tix tracking. Live provider
+acceptance is separate from offline/mock and construction tests.
 
 The [streaming Markdown blueprint](docs/markdown/BLUEPRINT.md) records the
 architecture, scenarios, parser research and implementation decisions. See

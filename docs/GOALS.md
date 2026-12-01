@@ -1,9 +1,10 @@
 # Stage 1 — Goals
 
-Status: minimum UI and Markdown implementation stages complete, with validation
-and explicit acceptance limits recorded in `VALIDATION.md`. The target
-is a minimum viable UI for real work:
-run `cog-tui`, configure once, then return directly to a usable prompt.
+This records the initial planning stage for the minimum UI. The minimum UI and
+Markdown implementation stages are complete. See [validation](VALIDATION.md)
+for current behavior and acceptance limits and [AGENTS.md](../AGENTS.md) for
+the current development workflow. The original goal was to run `cog-tui`,
+configure once, and return directly to a usable prompt.
 
 ## Confirmed requirements
 
@@ -30,9 +31,8 @@ run `cog-tui`, configure once, then return directly to a usable prompt.
 
 ## Development constraints
 
-- Use the `software-blueprint` stages and the `cog-dev` workflow: track work with
-  tix, design public headers/contracts before implementation, trace scenarios,
-  and review implementation before integration.
+- The initial project used a staged blueprint, with tix tracking, header-first
+  contracts, scenario traces, and review before integration.
 - Use CMake and CTest, strict compiler warnings, standalone header checks, and
   appropriate contract/integration and sanitizer checks as implementation begins.
 - Consider ncurses for rendering; it is acceptable, not yet selected. Research

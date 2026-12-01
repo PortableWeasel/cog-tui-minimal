@@ -12,13 +12,14 @@ An independent, lightweight C11 terminal UI for Cog.
 
 ## Workflow
 
-- Follow the `software-blueprint` and `cog-dev` skills, as used for Cog.
-- The user authorized autonomous progression through all remaining blueprint
-  stages using best judgment. Track decisions, gates, and blockers in tix; do
-  not pause for routine stage approval. Goals are in `docs/GOALS.md`.
-- Track decisions and tasks with tix in this repository.
-- Design headers/contracts before implementation; complete at least three
-  header/scenario/review passes before implementation.
+- Start with [README.md](README.md) and [docs/VALIDATION.md](docs/VALIDATION.md)
+  for the implemented scope and verification workflow. Track decisions, tasks,
+  and verification in tix.
+- Use `software-blueprint` for an explicit project blueprint or designated
+  project planning stage. Draft changed headers or contracts before
+  implementation and trace affected success and failure paths. For major
+  contract changes, make separate drafting, scenario tracing, and consistency
+  review passes. Resolve contract gaps and edge cases before implementation.
 - Use CMake, CTest, strict warnings, header self-containment checks, contract
   tests, integration tests, and appropriate sanitizer checks.
 - Keep ownership explicit, avoid application-owned global mutable state, and
@@ -29,8 +30,6 @@ An independent, lightweight C11 terminal UI for Cog.
 
 ## UI direction
 
-- Use readline for prompt editing.
-- Treat ncurses as an acceptable rendering candidate pending research.
-- Keep dependencies and initial feature scope small.
-- Verify prompt editing alongside asynchronous output before selecting the
-  rendering design.
+- Keep dependencies and feature scope small. Use readline for prompt editing.
+- For terminal rendering or input changes, verify prompt editing during
+  asynchronous output and terminal restoration on exit.
